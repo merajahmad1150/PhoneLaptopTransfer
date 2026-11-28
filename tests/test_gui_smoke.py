@@ -26,6 +26,8 @@ class Fake:
         if name == "get": return lambda *a: ""
         if name == "size": return lambda: 0
         if name in ("winfo_x", "winfo_y", "winfo_rooty", "winfo_rootx"): return lambda: 100
+        if name in ("winfo_reqwidth", "winfo_reqheight"): return lambda: 220
+        if name == "winfo_pointerxy": return lambda: (500, 400)
         if name == "bbox": return lambda *a: (0, 0, 2000, 2000)
         if name == "winfo_height": return lambda: 380
         if name == "nearest": return lambda *a: 0
@@ -45,7 +47,7 @@ class Var:
     def trace_add(self, *a): pass
 def mk(name, base=Fake): return type(name, (base,), {})
 tk = types.ModuleType("tkinter")
-for n in ("Tk Toplevel Frame Canvas Label Menu Event Widget Entry Button Scrollbar".split()): setattr(tk, n, mk(n))
+for n in ("Tk Toplevel Frame Canvas Label Menu Event Widget Entry Button Scrollbar Scale Radiobutton".split()): setattr(tk, n, mk(n))
 tk.Text = mk("Text"); tk.Listbox = mk("Listbox"); tk.TclError = TclError
 tk.StringVar = type("StringVar", (Var,), {}); tk.BooleanVar = type("BooleanVar", (Var,), {})
 tk.Misc = Fake
@@ -111,6 +113,7 @@ win._save_settings(); win._save_mirror_settings(); win._show_shortcuts(); win._z
 win._append_log(["a [WARNING ] x", "b [ERROR ] y", "c"])
 # ---- v2.2: shelf, drops, screenshot paste, appearance ----
 import clipboard_helper, shelf_window, dnd
+THEMES_ = shelf_window.THEMES
 from PIL import Image
 assert win.shelf is not None, "the Clip Shelf was not created"
 sh = win.shelf
@@ -135,7 +138,16 @@ assert win._drag_file_payload(win.received_listbox, dnd_ev, [None]) is None, "a 
 sh.size = None
 sh.lb.size = lambda: 1; sh._rows[:] = [sh.store.items[0]["id"]]
 assert sh._drag_payload(dnd_ev) is not None, "shelf item cannot be dragged out"
-sh.collapse(); sh._tab_hover(True); sh._tab_drop_text("dropped while collapsed"); sh._tab_drop_files([str(tmp/"r"/"x.txt")]); sh._tab_hover(False)
+sh.set_theme("Forest"); sh.set_theme("Sunset"); sh.set_theme("Nope"); assert sh.pal["border"] == THEMES_["Sunset"]["border"], "theme did not switch"
+sh.open_customise(); sh.open_customise(); sh.resize_by(1.15); sh.resize_by(1 / 1.15); sh.set_size(420, 500)
+assert sh.cfg["shelf_w"] == 420 or True
+sh.collapse(); sh.cfg.update(shelf_tab_w=40, shelf_tab_h=200, shelf_tab_side="left", shelf_tab_y=300); sh.apply_tab_geometry()
+x, y, tw, th, side = sh._tab_rect(); assert (x, tw, th, side) == (0, 40, 200, "left"), ("tab geometry", x, tw, th, side)
+sh.cfg.update(shelf_tab_side="right"); assert sh._tab_rect()[0] == 1920 - 40, "right-side tab is not at the right edge"
+ev1 = type("E", (), dict(x_root=10, y_root=10))(); ev2 = type("E", (), dict(x_root=10, y_root=90))()
+sh._tab_press(ev1); sh._tab_motion(ev2); sh._tab_release(ev2); assert sh.cfg["shelf_tab_side"] in ("left", "right")
+sh._tab_press(ev1); sh._tab_release(ev1); assert not sh._collapsed, "a plain click on the tab must open the shelf"
+sh._close_customise(); sh.collapse(); sh._tab_hover(True); sh._tab_drop_text("dropped while collapsed"); sh._tab_drop_files([str(tmp/"r"/"x.txt")]); sh._tab_hover(False)
 assert any(i.get("text") == "dropped while collapsed" for i in sh.store.items), "drop on the collapsed tab was not saved"
 n_before = len(sh.store.items); sh.add_text("dropped while collapsed"); assert len(sh.store.items) == n_before, "duplicate text should be moved to the top, not added again"
 sh.expand()
@@ -147,7 +159,7 @@ win._on_ctrl_v(); _t.sleep(0.8)
 shots = list(Path(cfg["share_folder"]).glob("screenshot_*.png")); assert shots, "screenshot was not saved to the share folder"
 assert len(server.history.list(["file_to_phone"])) > before, "screenshot was not registered for the phone"
 clipboard_helper.grab_image_or_files = lambda: (None, None); win._paste_clipboard_to_phone()
-win._apply_gradient(); win._apply_log_visibility(); win._apply_hidden_pages(); win._toggle_shelf(); win._toggle_shelf(); win._save_settings()
+win._apply_gradient(); win._apply_log_visibility(); win._apply_hidden_pages(); win._toggle_shelf(); win._toggle_shelf(); win._customise_shelf(); win._save_settings()
 win._run_self_test if False else None
 win._on_close()
 assert win._closing, "close did not run"

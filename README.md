@@ -45,8 +45,12 @@ comment replies, documents, pictures, videos, mp3 and PDFs.
 - **Move, resize, hide:** drag the top strip to move it, the corner to resize it. The **-**
   button collapses it to a thin tab on the screen edge; **Ctrl+Alt+V** shows or hides it from
   anywhere.
-- **Make it yours:** opacity, text size, always-on-top and double-click action are in the shelf
-  menu (the three-line button). Hotkeys can be changed in Settings.
+- **Make it yours:** the three-line menu has six colour themes (Ocean, Forest, Sunset, Berry,
+  Graphite, Aurora), opacity from 100% down to 20% (presets or any value), bigger/smaller or an
+  exact width and height, text size, always-on-top, and the double-click action.
+  **Customise...** (also in Settings) adds sliders for the hidden tab: thickness, length, side
+  of the screen and position. You can also just drag the tab; it snaps to the nearest edge. The
+  menus are the shelf's own pop-ups, so they always appear above it.
 - **Lightest way to run it:** `Start_Shelf.bat` runs only the shelf (no web server). Inside the
   full tool it costs almost no extra memory. Memory use is written to the log.
 

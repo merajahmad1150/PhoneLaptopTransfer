@@ -82,7 +82,7 @@ def drop_target(widget, files_cb=None, text_cb=None, hover_cb=None) -> bool:
         return False
 
 
-def drag_source(widget, payload_cb) -> bool:
+def drag_source(widget, payload_cb, end_cb=None) -> bool:
     if not is_ready(widget):
         return False
     try:
@@ -99,6 +99,13 @@ def drag_source(widget, payload_cb) -> bool:
             return ("copy", DND_TEXT, value)
 
         widget.dnd_bind("<<DragInitCmd>>", on_init)
+        if end_cb:
+            def on_end(event):
+                try:
+                    end_cb(getattr(event, "action", None))   # 'copy' = the target took it, 'refuse_drop' = it did not
+                except Exception:
+                    log.debug("drag-end callback failed", exc_info=True)
+            widget.dnd_bind("<<DragEndCmd>>", on_end)
         return True
     except Exception:
         log.warning("Could not enable dragging from %s", widget, exc_info=True)

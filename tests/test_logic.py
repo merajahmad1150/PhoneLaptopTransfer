@@ -77,4 +77,55 @@ lst = FakeList(5)
 ok(DND.row_at_pointer(lst, types.SimpleNamespace(y_root=145)) == 2 and lst.sel == 2, "drag events (x_root/y_root only) find the row under the pointer")
 ok(DND.row_at_pointer(FakeList(2), types.SimpleNamespace(y_root=300)) is None, "pointer below the last row drags nothing")
 ok(DND.row_at_pointer(lst, types.SimpleNamespace()) == 2, "falls back to the pointer position")
+# --- the custom pop-up menu (replaces the native menu that could open BEHIND the shelf) ---
+class Node:
+    def __init__(self, *a, **k):
+        self.master = a[0] if a and hasattr(a[0], "kids") else None; self.kw = dict(k); self.kids = []; self.binds = {}; self.geo = None
+        if self.master is not None: self.master.kids.append(self)
+    def pack(self, **k): pass
+    def configure(self, **k): self.kw.update(k)
+    def attributes(self, *a): self.kw["attrs"] = a
+    def withdraw(self): pass
+    def deiconify(self): pass
+    def lift(self): pass
+    def overrideredirect(self, *a): pass
+    def bind(self, seq, fn, add=None): self.binds[seq] = fn
+    def after(self, ms, fn=None, *a): pass
+    def update_idletasks(self): pass
+    def geometry(self, g=None): self.geo = g
+    def winfo_children(self): return list(self.kids)
+    def destroy(self):
+        if self.master is not None and self in self.master.kids: self.master.kids.remove(self)
+    def winfo_reqwidth(self): return 200
+    def winfo_reqheight(self): return 120
+    def winfo_screenwidth(self): return 1000
+    def winfo_screenheight(self): return 800
+    def winfo_pointerxy(self): return (900, 700)
+    def winfo_rootx(self): return 750
+    def winfo_rooty(self): return 650
+    def winfo_width(self): return 200
+    def winfo_height(self): return 120
+tk2 = types.ModuleType("tkinter"); tk2.TclError = type("TclError", (Exception,), {})
+tk2.Toplevel = tk2.Frame = tk2.Label = Node
+sys.modules["tkinter"] = tk2
+import popup_menu as PM
+root_node = Node(); root_node.after = lambda ms, fn=None, *a: fn() if fn else None
+pal = dict(bg="#000", hdr="#111", border="#222", sel="#333", text="#fff", muted="#999", accent="#0ff")
+pm = PM.PopupMenu(root_node, lambda: pal, lambda: 10)
+calls, state = [], {"on": False}
+entries = [("cmd", "Do it", lambda: calls.append("cmd")), ("check", "Tick", lambda: state["on"], lambda v: state.update(on=v)),
+           ("sub", "Opacity", lambda: [("radio", "90%", lambda: True, lambda: calls.append("r90"))]), ("sep",), ("head", "caption")]
+def rows(): return [k for k in pm.inner.kids if k.kw.get("text")]
+pm.show(entries, 950, 750)
+ok(pm.top.geo.startswith("+750+") and pm.is_open, "near the right screen edge the menu opens to the LEFT of the pointer (never off-screen)")
+rows()[0].binds["<Button-1>"](None); ok(calls == ["cmd"] and not pm.is_open, "choosing an entry closes the menu and runs it")
+pm.show(entries, 100, 100); rows()[1].binds["<Button-1>"](None); ok(state["on"] is True, "a tick box toggles")
+pm.show(entries, 100, 100); ok(rows()[1].kw["text"].startswith("\u2713"), "a ticked entry shows the tick")
+pm.show(entries, 100, 100); rows()[2].binds["<Button-1>"](None) if False else None
+sub_row = [r for r in rows() if r.kw["text"].startswith("Opacity")][0]; sub_row.binds["<Button-1>"](None)
+labels = [r.kw["text"] for r in rows()]; ok(labels[0].endswith("Back") and "90%" in labels[1], "a sub-menu opens in place with a Back row")
+rows()[1].binds["<Button-1>"](None); ok(calls[-1] == "r90" and not pm.is_open, "choosing inside a sub-menu works")
+pm.show(entries, 100, 100); [r for r in rows() if r.kw["text"].startswith("Opacity")][0].binds["<Button-1>"](None); rows()[0].binds["<Button-1>"](None)
+ok(any(r.kw["text"] == "Do it" for r in rows()), "Back returns to the first list")
+pm.close(); del sys.modules["tkinter"]
 print("\nALL LOGIC TESTS PASSED"); L.end_session("tests")

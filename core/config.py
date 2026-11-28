@@ -53,7 +53,14 @@ DEFAULTS = {
     # ---- Clip Shelf (small always-on-top window) ----
     "shelf_enabled": True,            # open the shelf automatically with the tool
     "shelf_w": 300, "shelf_h": 380, "shelf_x": -1, "shelf_y": -1,    # -1 = place it at the right edge of the screen
-    "shelf_opacity": 0.96,
+    "shelf_theme": "Ocean",           # Ocean / Forest / Sunset / Berry / Graphite / Aurora
+    "shelf_opacity": 0.96,            # 0.2 - 1.0 (slider in the shelf's Customise window)
+    # the thin tab shown when the shelf is hidden
+    "shelf_tab_w": 24,                # thickness in pixels
+    "shelf_tab_h": 110,               # length in pixels
+    "shelf_tab_side": "auto",         # auto / left / right
+    "shelf_tab_y": -1,                # distance from the top of the screen; -1 = level with the shelf
+    "shelf_drag_copies": True,        # a dragged text is also put on the clipboard (Ctrl+V works if a site refuses the drop)
     "shelf_font_size": 10,
     "shelf_topmost": True,
     "shelf_noactivate": True,         # clicking the shelf does not take keyboard focus from the app you are typing in

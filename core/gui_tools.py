@@ -248,6 +248,8 @@ class ToolsMixin:
             wire_field(en)
         sb = ttk.Frame(sh)
         sb.pack(fill="x", padx=8, pady=(2, 8))
+        ttk.Button(sb, text="Customise the shelf (colours, opacity, size, hidden tab)...", style="Accent.TButton",
+                   command=self._safe(self._customise_shelf)).pack(side="left", padx=(0, 6))
         ttk.Button(sb, text="Show / hide the shelf now", command=self._safe(self._toggle_shelf)).pack(side="left")
         ttk.Button(sb, text="Open shelf data folder", command=self._safe(lambda: self._open_path(shelf_dir()))).pack(side="left", padx=6)
         ttk.Label(sh, text=f"Shelf list: {data_dir() / 'shelf.json'}    Kept files: {shelf_dir()}", style="Muted.TLabel",

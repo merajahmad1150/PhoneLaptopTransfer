@@ -108,6 +108,7 @@ TIPS = [
     ("Save settings", "Saves everything on this page."),
     ("Keyboard shortcuts", "Shows all keyboard shortcuts."),
     ("Show the live log panel", "Hides or shows the log panel at the bottom."),
+    ("Customise the shelf", "Opens the shelf's own settings window: colour theme, any opacity, exact size, and the thickness, length, side and position of the thin tab."),
     ("Open the Clip Shelf", "The shelf is the small always-on-top window with your saved texts and files."),
     ("Clip Shelf", "Shows or hides the small always-on-top window with your saved captions, replies, hashtags, files and pictures."),
     ("Open logs folder", "Opens the folder with one log file for every run - send me the newest one when something goes wrong."),
@@ -447,6 +448,13 @@ class MainWindow(TransferMixin, MirrorMixin, NetworkMixin, ToolsMixin, SelfTestM
             self.root, self.cfg, self.save_cfg,
             send_text=lambda t: self.server.text_store.add_to_phone(t),
             send_file=lambda p: threading.Thread(target=self._copy_files_thread, args=([p], share), name="ShelfSend", daemon=True).start())
+
+    def _customise_shelf(self):
+        if self.shelf is None:
+            self._start_shelf()
+        if self.shelf is not None:
+            self.shelf.show()
+            self.shelf.open_customise()
 
     def _toggle_shelf(self):
         if self.shelf is None:

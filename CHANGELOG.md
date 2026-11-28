@@ -479,3 +479,54 @@ panel and shelf position were saved and restored.
 files, texts and shelf items out, drops on the collapsed tab, and duplicate captions. All
 earlier tests still pass. **Still needs your PC:** dragging into other programs and closing the
 window. Please send the next log.
+
+
+---
+
+## v2.4.0 - November 28, 2026
+
+**About the files you attached:** only the three pointer files arrived (`heartbeat`,
+`latest_session`, `active_session`), not the session log itself. They show the last session ran
+from Nov 26 20:49 until Nov 27 19:39 (about 22 hours), but nothing inside it can be reviewed.
+Please send the `.log` file itself next time.
+
+### Your requests
+
+**1. New shelf colours.** The shelf now has six colour themes, each in shades of one colour:
+**Ocean** (blue, the new default), Forest (green), Sunset (orange), Berry (pink-purple),
+Graphite (grey) and Aurora (the old purple). Pick one in the shelf menu > Theme, or on the
+swatches in Customise. It is remembered.
+
+**2. Menu options hidden behind the shelf.** **Cause:** a normal Windows menu opened from an
+always-on-top window can land behind it, and the shelf also re-raised itself every 4 seconds,
+which covered the menu. **Fixed:** the shelf now uses its own pop-up menu that is always above
+it, uses the theme colours, opens to the left near the screen edge, and shows sub-menus in place
+with a Back row. The shelf no longer re-raises itself while a menu or the Customise window is
+open.
+
+**3. Opacity and size.** Opacity: presets from 100% to 20% in the menu, or any value with a
+slider (20-100%) in **Customise**. Size: Bigger / Smaller (15% steps), an exact width and height
+(sliders), the corner grip as before, and a text size from 8 to 20 pt.
+
+**4. The hidden tab.** It can now be moved (click opens the shelf, a drag moves the tab and it
+snaps to the nearest screen edge), and **Customise** has sliders for its **thickness** (8-80
+px), **length** (40-500 px) and **position**, plus Left / Right / Automatic for the side. A
+button in Settings opens the same window.
+
+**5. Text dragged from the shelf did not appear in Google Keep.** Keep is a web page that
+handles drops itself, and I cannot see why it ignores this drop, so I added three safety nets
+instead of guessing. (a) A dragged text is now also put on the clipboard (menu: "Also copy
+dragged text to the clipboard"), so **Ctrl+V** works when a site refuses the drop. (b) The log
+now records whether the target accepted or refused the drop (`Shelf drag finished: ... accepted
+/ REFUSED`) and the shelf says "Refused - press Ctrl+V". (c) A practical tip: click into the
+note first. The collapsed "Take a note..." bar is not a text field, so a drop on it does
+nothing; drop onto an open note's text area. Double-click (copy + paste) also works inside Keep.
+If it still fails after clicking into the note, send the log line `Shelf drag finished`.
+
+### Tests
+
+**New:** the pop-up menu (opens left near the right edge, runs the chosen entry and closes, tick
+boxes, in-place sub-menus with Back), theme switching, the Customise window, tab thickness /
+length / side / position, a click versus a drag on the tab. All earlier tests still pass.
+**Still needs your PC:** that the menu now stays above the shelf, and the Keep drop. Please send
+the next log.
